@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Penjualan - ROOM 2</title>
+    
+    <link rel="icon" href="./logo.png" type="image/png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f3f4f6; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="text-gray-900 pb-20">
+
+    <!-- Navbar -->
+    <nav class="bg-gray-900 text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center border border-white/20">
+                        <span class="text-xl">📊</span>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-black tracking-tight leading-none">ROOM <span class="text-amber-100">2</span></h1>
+                        <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest mt-0.5">Admin Dashboard</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="relative flex h-3 w-3">
+                      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                      <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+                    </span>
+                    <span class="text-xs font-bold text-gray-300 hidden sm:block" id="status-koneksi">Live Database</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
+        
+        <!-- Controls & Filters -->
+        <div class="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-gray-200 mb-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+            
+            <!-- Tabs -->
+            <div class="flex bg-gray-100 p-1 rounded-xl w-full sm:w-auto overflow-x-auto hide-scrollbar shrink-0">
+                <button id="tab-keuangan" class="flex-1 sm:flex-none px-6 py-2.5 rounded-lg text-sm font-black transition-all bg-white text-gray-900 shadow-sm border border-gray-200 cursor-pointer whitespace-nowrap">
+                    💰 Laporan Keuangan
+                </button>
+                <button id="tab-produk" class="flex-1 sm:flex-none px-6 py-2.5 rounded-lg text-sm font-bold transition-all text-gray-500 hover:text-gray-900 cursor-pointer whitespace-nowrap">
+                    📦 Penjualan Produk
+                </button>
+                <button id="tab-pesanan" class="flex-1 sm:flex-none px-6 py-2.5 rounded-lg text-sm font-bold transition-all text-gray-500 hover:text-gray-900 cursor-pointer whitespace-nowrap">
+                    📋 Manajemen Pesanan
+                </button>
+            </div>
+
+            <!-- Date Filter -->
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+                <input type="date" id="filter-start" class="bg-gray-50 border border-gray-200 text-gray-900 text-xs sm:text-sm rounded-lg focus:ring-gray-900 focus:border-gray-900 block w-full p-2.5 outline-none font-bold">
+                <span class="text-gray-400 font-black">-</span>
+                <input type="date" id="filter-end" class="bg-gray-50 border border-gray-200 text-gray-900 text-xs sm:text-sm rounded-lg focus:ring-gray-900 focus:border-gray-900 block w-full p-2.5 outline-none font-bold">
+                <button id="btn-filter" class="bg-gray-900 hover:bg-black text-white px-4 py-2.5 rounded-lg text-sm font-black transition-colors cursor-pointer shadow-md active:scale-95">Filter</button>
+            </div>
+        </div>
+
+        <!-- VIEW 1: Laporan Keuangan -->
+        <div id="view-keuangan" class="space-y-6 block animate-fade-in">
+            
+            <!-- Summary Cards -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+                <!-- Card 1 -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-200 relative overflow-hidden">
+                    <div class="absolute -right-4 -top-4 w-16 h-16 bg-emerald-50 rounded-full flex items-center justify-center opacity-50"><span class="text-3xl">💸</span></div>
+                    <p class="text-[10px] sm:text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Total Pendapatan</p>
+                    <h3 class="text-xl sm:text-3xl font-black text-gray-900 tracking-tight" id="val-total-pendapatan">Rp 0</h3>
+                    <p class="text-[10px] text-emerald-600 font-bold mt-2">Dari pesanan sukses</p>
+                </div>
+                <!-- Card 2 -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-200 relative overflow-hidden">
+                    <div class="absolute -right-4 -top-4 w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center opacity-50"><span class="text-3xl">🧾</span></div>
+                    <p class="text-[10px] sm:text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Total Pesanan</p>
+                    <h3 class="text-xl sm:text-3xl font-black text-gray-900 tracking-tight" id="val-total-pesanan">0</h3>
+                    <p class="text-[10px] text-gray-500 font-bold mt-2">Pesanan tidak dibatalkan</p>
+                </div>
+                <!-- Card 3 -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-200 relative overflow-hidden">
+                    <div class="absolute -right-4 -top-4 w-16 h-16 bg-amber-50 rounded-full flex items-center justify-center opacity-50"><span class="text-3xl">💳</span></div>
+                    <p class="text-[10px] sm:text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Pembayaran QRIS</p>
+                    <h3 class="text-xl sm:text-3xl font-black text-gray-900 tracking-tight" id="val-total-qris">Rp 0</h3>
+                    <p class="text-[10px] text-gray-500 font-bold mt-2" id="val-persen-qris">0% dari total</p>
+                </div>
+                <!-- Card 4 -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-200 relative overflow-hidden">
+                    <div class="absolute -right-4 -top-4 w-16 h-16 bg-indigo-50 rounded-full flex items-center justify-center opacity-50"><span class="text-3xl">🚀</span></div>
+                    <p class="text-[10px] sm:text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Ekstra Express</p>
+                    <h3 class="text-xl sm:text-3xl font-black text-gray-900 tracking-tight" id="val-total-express">Rp 0</h3>
+                    <p class="text-[10px] text-indigo-600 font-bold mt-2" id="val-count-express">Dari 0 pesanan</p>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-gray-200 lg:col-span-2">
+                    <h3 class="text-sm font-black text-gray-900 uppercase tracking-widest mb-4">Grafik Pendapatan Harian</h3>
+                    <div class="relative h-[300px] w-full">
+                        <canvas id="chart-pendapatan"></canvas>
+                    </div>
+                </div>
+                <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-gray-200">
+                    <h3 class="text-sm font-black text-gray-900 uppercase tracking-widest mb-4">Metode Pembayaran</h3>
+                    <div class="relative h-[250px] w-full flex items-center justify-center mt-4">
+                        <canvas id="chart-pembayaran"></canvas>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- VIEW 2: Laporan Produk -->
+        <div id="view-produk" class="hidden animate-fade-in">
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+                <div class="p-5 sm:p-6 border-b border-gray-200 bg-gray-50 flex justify-between items-center">
+                    <h3 class="text-sm font-black text-gray-900 uppercase tracking-widest">Detail Penjualan Produk</h3>
+                    <button id="btn-export-csv" class="text-xs font-bold text-emerald-600 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200 hover:bg-emerald-100 transition cursor-pointer">Export CSV</button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-white border-b border-gray-200 text-[10px] uppercase tracking-widest text-gray-400">
+                                <th class="p-4 font-black">Peringkat</th>
+                                <th class="p-4 font-black">Nama Produk (Menu + Topping)</th>
+                                <th class="p-4 font-black text-center">Terjual (Qty)</th>
+                                <th class="p-4 font-black text-right">Total Pendapatan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabel-produk-body" class="divide-y divide-gray-100">
+                            <!-- Injected via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 3: Manajemen Pesanan -->
+        <div id="view-pesanan" class="hidden animate-fade-in space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+                <div class="p-5 sm:p-6 border-b border-gray-200 bg-gray-50">
+                    <h3 class="text-sm font-black text-gray-900 uppercase tracking-widest">Daftar Semua Pesanan</h3>
+                    <p class="text-xs text-gray-500 mt-1">Ubah metode pembayaran atau batalkan pesanan (stok akan dikembalikan otomatis).</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse whitespace-nowrap">
+                        <thead>
+                            <tr class="bg-white border-b border-gray-200 text-[10px] uppercase tracking-widest text-gray-400">
+                                <th class="p-4 font-black">Waktu & Kode</th>
+                                <th class="p-4 font-black">Pelanggan</th>
+                                <th class="p-4 font-black">Status</th>
+                                <th class="p-4 font-black">Total</th>
+                                <th class="p-4 font-black">Pembayaran</th>
+                                <th class="p-4 font-black text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabel-pesanan-body" class="divide-y divide-gray-100 text-sm">
+                            <!-- Injected via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Toast UI -->
+    <div id="toast" class="fixed top-10 left-1/2 transform -translate-x-1/2 px-5 py-3 rounded-full shadow-[0_10px_40px_rgba(0,0,0,0.2)] transition-all duration-300 opacity-0 pointer-events-none z-[250] text-center w-max max-w-[90%] flex items-center gap-2 border bg-gray-900 text-amber-100 border-gray-700">
+        <span id="toast-icon" class="text-lg hidden"></span>
+        <span id="toast-msg" class="font-bold text-sm tracking-wide">Notifikasi</span>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getFirestore, collection, onSnapshot, query, orderBy, doc, updateDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Ganti config ini sesuai dengan yang ada di penjual.html
+        const firebaseConfig = {
+            apiKey: "AIzaSyDErYfyl8sf7ikKMGSdiksHUIvcSgW0YPk",
+            authDomain: "drink-order-a6cf4.firebaseapp.com",
+            projectId: "drink-order-a6cf4",
+            storageBucket: "drink-order-a6cf4.firebasestorage.app",
+            messagingSenderId: "521975359867",
+            appId: "1:521975359867:web:e58ffec6c4734b1d5c35de"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        let allOrders = [];
+        let filteredOrders = [];
+        let menuDataMap = {}; // Menyimpan referensi menu untuk harga fallback
+        let chartPendapatanInstance = null;
+        let chartPembayaranInstance = null;
+
+        // UI Elements
+        const formatRupiah = (angka) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(angka);
+        
+        // Fetch Data Menu Realtime (Digunakan sebagai Fallback jika harga lama kosong)
+        onSnapshot(collection(db, "menu"), (snapshot) => {
+            menuDataMap = {};
+            snapshot.forEach(doc => {
+                const data = doc.data();
+                menuDataMap[data.nama] = data.harga || 0;
+            });
+            if(allOrders.length > 0) processFiltersAndRender();
+        });
+
+        // Fetch Data Realtime
+        const q = query(collection(db, "pesanan"), orderBy("waktu", "asc"));
+        onSnapshot(q, (snapshot) => {
+            allOrders = [];
+            snapshot.forEach(doc => {
+                allOrders.push({ id: doc.id, ...doc.data() });
+            });
+            processFiltersAndRender();
+        }, (error) => {
+            console.error("Firebase Error:", error);
+            document.getElementById('status-koneksi').innerText = "Gagal Koneksi";
+            document.getElementById('status-koneksi').classList.replace('text-gray-300', 'text-red-500');
+        });
+
+        // Tabs Logic
+        const tabKeuangan = document.getElementById('tab-keuangan');
+        const tabProduk = document.getElementById('tab-produk');
+        const tabPesanan = document.getElementById('tab-pesanan');
+        const viewKeuangan = document.getElementById('view-keuangan');
+        const viewProduk = document.getElementById('view-produk');
+        const viewPesanan = document.getElementById('view-pesanan');
+
+        function resetTabs() {
+            viewKeuangan.classList.add('hidden'); viewProduk.classList.add('hidden'); viewPesanan.classList.add('hidden');
+            const inactiveClass = "flex-1 sm:flex-none px-6 py-2.5 rounded-lg text-sm font-bold transition-all text-gray-500 hover:text-gray-900 cursor-pointer whitespace-nowrap";
+            tabKeuangan.className = inactiveClass; tabProduk.className = inactiveClass; tabPesanan.className = inactiveClass;
+        }
+
+        const activeClass = "flex-1 sm:flex-none px-6 py-2.5 rounded-lg text-sm font-black transition-all bg-white text-gray-900 shadow-sm border border-gray-200 cursor-pointer whitespace-nowrap";
+
+        tabKeuangan.addEventListener('click', () => {
+            resetTabs();
+            viewKeuangan.classList.remove('hidden');
+            tabKeuangan.className = activeClass;
+        });
+
+        tabProduk.addEventListener('click', () => {
+            resetTabs();
+            viewProduk.classList.remove('hidden');
+            tabProduk.className = activeClass;
+        });
+
+        tabPesanan.addEventListener('click', () => {
+            resetTabs();
+            viewPesanan.classList.remove('hidden');
+            tabPesanan.className = activeClass;
+        });
+
+        // Filter Logic
+        document.getElementById('btn-filter').addEventListener('click', processFiltersAndRender);
+
+        function processFiltersAndRender() {
+            const startVal = document.getElementById('filter-start').value;
+            const endVal = document.getElementById('filter-end').value;
+
+            filteredOrders = allOrders.filter(order => {
+                // Abaikan pesanan yang Dibatalkan untuk laporan pendapatan murni
+                if (order.status === 'Dibatalkan') return false;
+                
+                if (!order.waktu) return true; // fallback jika field waktu hilang
+                
+                const orderDateObj = order.waktu.toDate ? order.waktu.toDate() : new Date(order.waktu);
+                
+                if (startVal) {
+                    const startDate = new Date(startVal + 'T00:00:00');
+                    if (orderDateObj < startDate) return false;
+                }
+                if (endVal) {
+                    const endDate = new Date(endVal + 'T23:59:59');
+                    if (orderDateObj > endDate) return false;
+                }
+                return true;
+            });
+
+            renderLaporanKeuangan();
+            renderLaporanProduk();
+            renderManajemenPesanan();
+        }
+
+        function renderLaporanKeuangan() {
+            let totalPendapatan = 0;
+            let totalPesanan = filteredOrders.length;
+            let qrisTotal = 0;
+            let kasirTotal = 0;
+            let expressCount = 0;
+            let expressTotal = 0;
+
+            const harianData = {}; // Format: { "2023-10-01": 50000, ... }
+
+            filteredOrders.forEach(order => {
+                totalPendapatan += order.total || 0;
+                
+                if (order.pembayaran === 'QRIS') qrisTotal += order.total || 0;
+                else if (order.pembayaran === 'Kasir') kasirTotal += order.total || 0;
+
+                if (order.isExpress) {
+                    expressCount++;
+                    expressTotal += 2000; // Biaya express tetap
+                }
+
+                // Pengelompokan harian
+                if (order.waktu) {
+                    const dateObj = order.waktu.toDate ? order.waktu.toDate() : new Date(order.waktu);
+                    const dateStr = dateObj.toLocaleDateString('id-ID', { year: 'numeric', month: '2-digit', day: '2-digit' }).split('/').reverse().join('-');
+                    harianData[dateStr] = (harianData[dateStr] || 0) + (order.total || 0);
+                }
+            });
+
+            // Update DOM Cards
+            document.getElementById('val-total-pendapatan').innerText = formatRupiah(totalPendapatan);
+            document.getElementById('val-total-pesanan').innerText = totalPesanan;
+            document.getElementById('val-total-qris').innerText = formatRupiah(qrisTotal);
+            
+            const persenQris = totalPendapatan > 0 ? Math.round((qrisTotal / totalPendapatan) * 100) : 0;
+            document.getElementById('val-persen-qris').innerText = `${persenQris}% dari total`;
+
+            document.getElementById('val-total-express').innerText = formatRupiah(expressTotal);
+            document.getElementById('val-count-express').innerText = `Dari ${expressCount} pesanan prioritas`;
+
+            // Chart Pendapatan Harian
+            const labelsHarian = Object.keys(harianData).sort();
+            const dataHarian = labelsHarian.map(date => harianData[date]);
+
+            const ctxPendapatan = document.getElementById('chart-pendapatan').getContext('2d');
+            if (chartPendapatanInstance) chartPendapatanInstance.destroy();
+            
+            chartPendapatanInstance = new Chart(ctxPendapatan, {
+                type: 'line',
+                data: {
+                    labels: labelsHarian.length > 0 ? labelsHarian : ['Belum ada data'],
+                    datasets: [{
+                        label: 'Pendapatan (Rp)',
+                        data: dataHarian.length > 0 ? dataHarian : [0],
+                        borderColor: '#10B981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: '#10B981',
+                        pointRadius: 4,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { callback: value => 'Rp ' + (value / 1000) + 'k' } }
+                    }
+                }
+            });
+
+            // Chart Metode Pembayaran
+            const ctxPembayaran = document.getElementById('chart-pembayaran').getContext('2d');
+            if (chartPembayaranInstance) chartPembayaranInstance.destroy();
+
+            chartPembayaranInstance = new Chart(ctxPembayaran, {
+                type: 'doughnut',
+                data: {
+                    labels: ['QRIS', 'Kasir (Tunai)'],
+                    datasets: [{
+                        data: totalPesanan > 0 ? [qrisTotal, kasirTotal] : [1, 0], // Fallback if 0
+                        backgroundColor: ['#FDE68A', '#374151'],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: { position: 'bottom', labels: { font: { family: "'Plus Jakarta Sans', sans-serif", weight: 'bold' } } }
+                    }
+                }
+            });
+        }
+
+        function renderLaporanProduk() {
+            const productStats = {}; // { "Nama Item": { qty: 0, revenue: 0 } }
+
+            filteredOrders.forEach(order => {
+                // Cek data versi itemsDetail
+                if (order.itemsDetail && Array.isArray(order.itemsDetail) && order.itemsDetail.length > 0) {
+                    order.itemsDetail.forEach(item => {
+                        const nama = item.nama || "Unknown Item";
+                        if (!productStats[nama]) {
+                            productStats[nama] = { qty: 0, revenue: 0 };
+                        }
+                        
+                        const qty = parseInt(item.qty) || 0;
+                        let subtotal = parseFloat(item.subtotal);
+                        
+                        // Fallback cerdas: Jika subtotal 0 atau tidak tersimpan (pesanan versi lama)
+                        if (isNaN(subtotal) || subtotal <= 0) {
+                            const harga = parseFloat(item.harga);
+                            if (!isNaN(harga) && harga > 0) {
+                                subtotal = harga * qty;
+                            } else {
+                                // Ambil harga dari Katalog Menu terbaru
+                                const baseNama = nama.split(' (')[0]; 
+                                const hargaMenu = menuDataMap[nama] || menuDataMap[baseNama] || 0;
+                                subtotal = hargaMenu * qty;
+                            }
+                        }
+
+                        productStats[nama].qty += qty;
+                        productStats[nama].revenue += subtotal;
+                    });
+                } else if (order.item && Array.isArray(order.item)) {
+                    // Fallback cerdas 2: Untuk pesanan super jadul yang hanya berisi teks array
+                    order.item.forEach(strItem => {
+                        const match = strItem.match(/(.*?)\s*\(x(\d+)\)/);
+                        if (match) {
+                            const nama = match[1].trim();
+                            const qty = parseInt(match[2]) || 1;
+                            if (!productStats[nama]) productStats[nama] = { qty: 0, revenue: 0 };
+                            
+                            const baseNama = nama.split(' (')[0];
+                            const hargaMenu = menuDataMap[nama] || menuDataMap[baseNama] || 0;
+                            
+                            productStats[nama].qty += qty;
+                            productStats[nama].revenue += hargaMenu * qty;
+                        }
+                    });
+                }
+            });
+
+            // Ubah object ke array untuk di-sort
+            const sortedProducts = Object.entries(productStats).map(([nama, data]) => ({
+                nama,
+                qty: data.qty,
+                revenue: data.revenue
+            })).sort((a, b) => b.qty - a.qty); // Sort berdasarkan qty terbanyak
+
+            const tbody = document.getElementById('tabel-produk-body');
+            
+            if (sortedProducts.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="p-8 text-center text-gray-400 font-bold">Belum ada data penjualan produk.</td></tr>`;
+                return;
+            }
+
+            let html = '';
+            sortedProducts.forEach((prod, index) => {
+                let badgeClass = "bg-gray-100 text-gray-600";
+                if(index === 0) badgeClass = "bg-yellow-100 text-yellow-700 border border-yellow-200";
+                else if(index === 1) badgeClass = "bg-gray-200 text-gray-700 border border-gray-300";
+                else if(index === 2) badgeClass = "bg-amber-100 text-amber-800 border border-amber-200";
+
+                html += `
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="p-4">
+                            <span class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-black ${badgeClass}">
+                                #${index + 1}
+                            </span>
+                        </td>
+                        <td class="p-4 font-bold text-gray-900 text-sm">${prod.nama}</td>
+                        <td class="p-4 font-black text-center text-gray-900">${prod.qty}</td>
+                        <td class="p-4 font-black text-right text-emerald-600">${formatRupiah(prod.revenue)}</td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = html;
+
+            // Logika CSV Export
+            document.getElementById('btn-export-csv').onclick = () => {
+                let csvContent = "data:text/csv;charset=utf-8,";
+                csvContent += "Peringkat,Nama Produk,Terjual (Qty),Total Pendapatan (IDR)\n";
+                sortedProducts.forEach((prod, idx) => {
+                    csvContent += `${idx + 1},"${prod.nama}",${prod.qty},${prod.revenue}\n`;
+                });
+                const encodedUri = encodeURI(csvContent);
+                const link = document.createElement("a");
+                link.setAttribute("href", encodedUri);
+                link.setAttribute("download", `Laporan_Produk_${new Date().toLocaleDateString('id-ID')}.csv`);
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+            };
+        }
+
+        // --- MANAJEMEN PESANAN LOGIC ---
+        
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            const iconEl = document.getElementById('toast-icon');
+            document.getElementById('toast-msg').innerText = msg;
+            
+            if(type === 'error') {
+                toast.style.backgroundColor = '#dc2626'; toast.style.borderColor = '#ef4444'; 
+                iconEl.innerText = '⚠️'; iconEl.classList.remove('hidden');
+            } else {
+                toast.style.backgroundColor = '#16a34a'; toast.style.borderColor = '#22c55e'; 
+                iconEl.innerText = '✅'; iconEl.classList.remove('hidden');
+            }
+            
+            toast.classList.remove('opacity-0', '-translate-y-10');
+            setTimeout(() => toast.classList.add('opacity-0', '-translate-y-10'), 3000);
+        }
+
+        function renderManajemenPesanan() {
+            const tbody = document.getElementById('tabel-pesanan-body');
+            
+            if (filteredOrders.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-gray-400 font-bold">Belum ada pesanan pada rentang tanggal ini.</td></tr>`;
+                return;
+            }
+
+            // Urutkan dari yang terbaru
+            const sortedDesc = [...filteredOrders].reverse();
+
+            let html = '';
+            sortedDesc.forEach(order => {
+                let statusColor = 'bg-gray-100 text-gray-600';
+                if (order.status === 'Siap Diambil' || order.status === 'Selesai') statusColor = 'bg-emerald-100 text-emerald-700';
+                else if (order.status === 'Dibatalkan') statusColor = 'bg-red-100 text-red-600';
+                else if (order.status === 'Payment Pending' || order.status === 'Menunggu Verifikasi') statusColor = 'bg-orange-100 text-orange-700';
+                else if (order.status === 'Sedang Dibuat') statusColor = 'bg-indigo-100 text-indigo-700';
+
+                const timeStr = order.waktu ? (order.waktu.toDate ? order.waktu.toDate().toLocaleString('id-ID', {hour: '2-digit', minute:'2-digit', day:'2-digit', month:'short'}) : new Date(order.waktu).toLocaleString('id-ID', {hour: '2-digit', minute:'2-digit', day:'2-digit', month:'short'})) : '-';
+                
+                const isCanceled = order.status === 'Dibatalkan';
+
+                html += `
+                    <tr class="hover:bg-gray-50 transition-colors border-b border-gray-100">
+                        <td class="p-4">
+                            <div class="font-black text-gray-900">${order.kodePesanan || '-'}</div>
+                            <div class="text-[11px] text-gray-500 font-bold">${timeStr}</div>
+                        </td>
+                        <td class="p-4 font-bold text-gray-900">
+                            ${order.namaPembeli}
+                            ${order.isExpress ? '<span class="ml-1 bg-indigo-500 text-white px-1.5 py-0.5 rounded text-[8px] uppercase tracking-wider">Express</span>' : ''}
+                        </td>
+                        <td class="p-4">
+                            <span class="px-2.5 py-1 rounded-md text-[10px] font-black uppercase tracking-widest ${statusColor}">${order.status}</span>
+                        </td>
+                        <td class="p-4 font-black text-emerald-600">${formatRupiah(order.total)}</td>
+                        <td class="p-4">
+                            <select class="payment-select bg-gray-50 border border-gray-200 text-gray-900 text-xs rounded-lg focus:ring-gray-900 focus:border-gray-900 block w-full p-2 outline-none font-bold cursor-pointer transition-colors" data-id="${order.id}" ${isCanceled ? 'disabled' : ''}>
+                                <option value="Kasir" ${order.pembayaran === 'Kasir' ? 'selected' : ''}>💵 Kasir (Tunai)</option>
+                                <option value="QRIS" ${order.pembayaran === 'QRIS' ? 'selected' : ''}>💳 QRIS (Transfer)</option>
+                            </select>
+                        </td>
+                        <td class="p-4 text-right">
+                            <button class="btn-cancel-order bg-white border border-red-200 text-red-500 hover:bg-red-50 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed" data-id="${order.id}" ${isCanceled ? 'disabled' : ''}>
+                                Batal & Refund
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = html;
+        }
+
+        // Event Listener untuk Batal & Ubah Pembayaran
+        document.body.addEventListener('click', async (e) => {
+            if (e.target.closest('.btn-cancel-order')) {
+                const btn = e.target.closest('.btn-cancel-order');
+                if(btn.disabled) return;
+
+                const orderId = btn.dataset.id;
+                const orderData = allOrders.find(o => o.id === orderId);
+                
+                if (!orderData) return;
+                
+                const konfirmasi = confirm(`Batalkan pesanan ${orderData.kodePesanan || orderId} dan kembalikan stok?`);
+                if (!konfirmasi) return;
+
+                btn.disabled = true;
+                btn.innerText = "Memproses...";
+
+                try {
+                    // 1. Refund Stok ke Database Menu
+                    if (orderData.itemsDetail && Array.isArray(orderData.itemsDetail)) {
+                        for (const item of orderData.itemsDetail) {
+                            if (item.id) {
+                                const menuRef = doc(db, "menu", item.id);
+                                const menuSnap = await getDoc(menuRef);
+                                if (menuSnap.exists()) {
+                                    const currentStock = parseInt(menuSnap.data().stok) || 0;
+                                    await updateDoc(menuRef, { stok: currentStock + item.qty });
+                                }
+                            }
+                        }
+                    }
+
+                    // 2. Update Status Pesanan Menjadi Dibatalkan
+                    await updateDoc(doc(db, "pesanan", orderId), { status: "Dibatalkan" });
+                    
+                    showToast(`Pesanan ${orderData.kodePesanan || ''} dibatalkan & stok dikembalikan.`);
+                } catch (error) {
+                    console.error("Gagal membatalkan pesanan:", error);
+                    showToast("Gagal membatalkan pesanan", "error");
+                    btn.disabled = false;
+                    btn.innerText = "Batal & Refund";
+                }
+            }
+        });
+
+        // Event Listener untuk Mengubah Metode Pembayaran
+        document.body.addEventListener('change', async (e) => {
+            if (e.target.classList.contains('payment-select')) {
+                const select = e.target;
+                const orderId = select.dataset.id;
+                const newValue = select.value;
+
+                try {
+                    select.disabled = true;
+                    // Update field 'pembayaran' di database Firebase
+                    await updateDoc(doc(db, "pesanan", orderId), { pembayaran: newValue });
+                    showToast(`Metode pembayaran diubah menjadi ${newValue}`);
+                } catch (error) {
+                    console.error("Gagal mengubah pembayaran:", error);
+                    showToast("Gagal mengubah pembayaran", "error");
+                    
+                    // Kembalikan value ke asal jika gagal
+                    const orderData = allOrders.find(o => o.id === orderId);
+                    if(orderData) select.value = orderData.pembayaran;
+                } finally {
+                    select.disabled = false;
+                }
+            }
+        });
+
+    </script>
+</body>
+</html>
